@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free MP3 & MP4 Downloader</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap');
+        
+        body {
+            font-family: 'Inter', system_ui, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00f2fe, #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            background: #ffffff15;
+            color: white;
+            outline: none;
+        }
+        
+        button {
+            padding: 15px 30px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #00f2fe;
+            transform: translateY(-2px);
+        }
+        
+        .song-card {
+            background: #ffffff10;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: transform 0.2s;
+        }
+        
+        .song-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .song-info {
+            flex: 1;
+        }
+        
+        .song-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .song-artist {
+            color: #aaa;
+            font-size: 0.95rem;
+        }
+        
+        .download-btn {
+            background: #00c853;
+            color: white;
+            padding: 10px 22px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .download-btn:hover {
+            background: #00a844;
+        }
+        
+        .type-badge {
+            font-size: 0.75rem;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+        
+        .mp3 { background: #ff9800; }
+        .mp4 { background: #2196f3; }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Free Downloader</h1>
+        <p class="subtitle">Download free MP3 &amp; MP4 files (Public Domain / Demo)</p>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search songs or videos..." onkeyup="filterSongs()">
+            <button onclick="filterSongs()">Search</button>
+        </div>
+        
+        <div id="results"></div>
+        
+        <div class="footer">
+            <p>Only uses public domain / royalty-free demo files.<br>
+            For personal use only.</p>
+        </div>
+    </div>
+
+    <script>
+        const media = [
+            {
+                title: "Blinding Lights",
+                artist: "The Weeknd (Demo)",
+                type: "mp3",
+                url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+            },
+            {
+                title: "Shape of You",
+                artist: "Ed Sheeran (Demo)",
+                type: "mp3",
+                url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+            },
+            {
+                title: "Levitating",
+                artist: "Dua Lipa (Demo)",
+                type: "mp3",
+                url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+            },
+            {
+                title: "Big Buck Bunny",
+                artist: "Blender Foundation",
+                type: "mp4",
+                url: "https://test-streams.github.io/streams/xbox_hls/prog_index.m3u8"  // Note: This is HLS, better use direct MP4
+            },
+            {
+                title: "Sintel Trailer",
+                artist: "Blender Foundation",
+                type: "mp4",
+                url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+            },
+            {
+                title: "Elephant Dream",
+                artist: "Blender Foundation",
+                type: "mp4",
+                url: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+            }
+        ];
+
+        function renderMedia(list) {
+            const container = document.getElementById('results');
+            container.innerHTML = '';
+            
+            list.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'song-card';
+                
+                const isMP3 = item.type === 'mp3';
+                
+                card.innerHTML = `
+                    <div class="song-info">
+                        <div class="song-title">${item.title} 
+                            <span class="type-badge ${isMP3 ? 'mp3' : 'mp4'}">${item.type.toUpperCase()}</span>
+                        </div>
+                        <div class="song-artist">${item.artist}</div>
+                    </div>
+                    <a href="${item.url}" download class="download-btn">
+                        ⬇ Download
+                    </a>
+                `;
+                
+                container.appendChild(card);
+            });
+        }
+        
+        function filterSongs() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = media.filter(item => 
+                item.title.toLowerCase().includes(query) || 
+                item.artist.toLowerCase().includes(query)
+            );
+            renderMedia(filtered);
+        }
+        
+        // Initial render
+        window.onload = function() {
+            renderMedia(media);
+        }
+        
+        // Allow Enter key search
+        document.getElementById('searchInput').addEventListener('keyup', function(e) {
+            if (e.key === "Enter") {
+                filterSongs();
+            }
+        });
+    </script>
+</body>
+</html>
